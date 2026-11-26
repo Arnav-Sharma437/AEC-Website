@@ -112,8 +112,21 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/60">
-          © {new Date().getFullYear()} Alamdaar Engineering Concern. All Rights
-          Reserved.
+          <p>
+            © {new Date().getFullYear()} Alamdaar Engineering Concern. All Rights
+            Reserved.
+          </p>
+          <p className="mt-2">
+            Developed by{" "}
+            <a
+              href="https://www.arnavtrinity.si/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-white/80 underline underline-offset-2 transition hover:text-accent"
+            >
+              Arnav Trinity
+            </a>
+          </p>
         </div>
       </div>
     </footer>
