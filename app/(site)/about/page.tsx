@@ -8,7 +8,7 @@ import OurCertifications from "@/components/about/OurCertifications";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about Alamdaar Engineering Concern — lifting, rigging & material handling manufacturer in Howrah, West Bengal.",
+    "Learn about Alamdaar Engineering Concern — lifting & material handling manufacturer in Howrah, West Bengal.",
 };
 
 export default function AboutPage() {

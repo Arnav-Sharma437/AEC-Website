@@ -50,7 +50,7 @@ export default function FeaturedProducts() {
       <article className="mx-auto max-w-7xl px-4 lg:px-8">
         <SectionHeading
           title="Featured Products"
-          subtitle="Core Lifting, Rigging, Hoists, And Material Handling Equipment"
+          subtitle="Core Lifting, Hoists, And Material Handling Equipment"
         />
         {loading ? (
           <p className="text-center text-muted">Loading featured products...</p>
@@ -62,7 +62,7 @@ export default function FeaturedProducts() {
               direction="left"
             />
             <FeaturedMarqueeRow
-              title="Handling & Rigging Essentials"
+              title="Handling Essentials"
               products={row2}
               direction="right"
             />

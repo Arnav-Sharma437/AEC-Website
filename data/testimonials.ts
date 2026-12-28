@@ -50,7 +50,7 @@ export const testimonials: Testimonial[] = [
   {
     id: "6",
     quote:
-      "AEC's Scaffolding And Rigging Solutions Have Been Instrumental In Our Large Infrastructure Projects. Highly Professional Team.",
+      "AEC's Scaffolding And Lifting Solutions Have Been Instrumental In Our Large Infrastructure Projects. Highly Professional Team.",
     name: "Pradeep Nair",
     company: "Project Engineer, Bangalore",
     rating: 5,

@@ -147,7 +147,7 @@ export default function ShopContent() {
           Product Catalogue
         </h1>
         <p className="mt-2 text-muted">
-          Lifting, Rigging &amp; Material Handling Equipment — Alamdaar Engineering Concern
+          Lifting &amp; Material Handling Equipment — Alamdaar Engineering Concern
         </p>
       </header>
 
@@ -185,7 +185,7 @@ export default function ShopContent() {
       ) : view === "main" ? (
         <>
           <p className="mb-6 text-sm text-muted">Select a main category to browse the catalogue.</p>
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((cat) => (
               <li key={cat.slug}>
                 <button

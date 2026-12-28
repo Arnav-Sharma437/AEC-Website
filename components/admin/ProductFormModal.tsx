@@ -46,7 +46,7 @@ const empty: ProductFormData = {
   price: "XXX",
   image: "",
   imagePublicId: "",
-  quantity: 0,
+  quantity: 1,
   inStock: true,
 };
 
@@ -125,12 +125,8 @@ export default function ProductFormModal({
       toast("Please select a sub-category", "error");
       return;
     }
-    const stock = normalizeStockFields(
-      { quantity: form.quantity, inStock: form.inStock },
-      { quantity: form.quantity, inStock: form.inStock }
-    );
     setSaving(true);
-    const ok = await onSave({ ...form, ...stock });
+    const ok = await onSave({ ...form, quantity: 1, inStock: true });
     setSaving(false);
     if (ok) {
       toast(form._id ? "Product updated" : "Product created");
@@ -235,25 +231,6 @@ export default function ProductFormModal({
             />
             <p className="mt-1 text-xs text-gray-500">Current image preview</p>
           </div>
-          <label className="block text-sm font-medium text-gray-800">
-            Quantity (stock count)
-            <input
-              type="number"
-              min={0}
-              value={form.quantity}
-              onChange={(e) => updateStock({ quantity: Number(e.target.value) })}
-              className={fieldClass}
-            />
-          </label>
-          <label className="flex items-center gap-2 text-sm font-medium text-gray-800">
-            <input
-              type="checkbox"
-              checked={form.inStock}
-              onChange={(e) => updateStock({ inStock: e.target.checked })}
-              className="h-4 w-4 rounded border-gray-300 accent-accent"
-            />
-            In Stock (hidden on shop when off or qty is 0)
-          </label>
           <div className="flex gap-3 border-t pt-4">
             <button
               type="submit"

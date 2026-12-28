@@ -10,6 +10,8 @@ import { DURATION, EASE_OUT } from "@/lib/motion";
 export const LOGO_LIGHT = "/images/logo/aec-logo-light.png";
 export const LOGO_DARK = "/images/logo/aec-logo-dark.png";
 export const LOGO_FALLBACK = "/images/logo/aec-logo.png";
+export const WORDMARK_LIGHT = "/images/logo/aec-wordmark-light.jpg";
+export const WORDMARK_DARK = "/images/logo/aec-wordmark-dark.jpg";
 
 const sizeClasses = {
   nav: "h-[68px] w-auto",
@@ -36,15 +38,30 @@ function AnimatedBrandName() {
 
   return (
     <motion.span
-      className="hidden min-[480px]:flex max-w-[12rem] flex-col justify-center sm:max-w-none"
+      className="hidden min-[480px]:flex items-center justify-center"
       initial={reduced ? false : { opacity: 0, x: 12 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: DURATION.medium, ease: EASE_OUT }}
       aria-label="Alamdaar Engineering Concern"
     >
-      <span className="font-blackletter text-[1.1rem] leading-[1.15] tracking-[0.04em] text-primary antialiased dark:text-foreground sm:text-[1.3rem] md:text-[1.4rem]">
-        Alamdaar Engineering Concern
-      </span>
+      <Image
+        src={WORDMARK_LIGHT}
+        alt="Alamdaar Engineering Concern"
+        width={180}
+        height={56}
+        unoptimized
+        priority
+        className="h-9 w-auto object-contain mix-blend-multiply dark:hidden sm:h-11"
+      />
+      <Image
+        src={WORDMARK_DARK}
+        alt="Alamdaar Engineering Concern"
+        width={180}
+        height={56}
+        unoptimized
+        priority
+        className="hidden h-9 w-auto object-contain invert mix-blend-screen dark:block sm:h-11"
+      />
     </motion.span>
   );
 }
@@ -92,7 +109,7 @@ export default function AecLogo({
         />
         {showRegisteredMark && (
           <sup
-            className="absolute -right-0.5 top-0 font-display text-[10px] font-bold leading-none text-primary dark:text-foreground sm:text-[11px]"
+            className="absolute -right-0.5 top-0 font-display text-[10px] font-bold leading-none text-primary dark:text-white sm:text-[11px]"
             aria-label="Registered trademark"
           >
             ®

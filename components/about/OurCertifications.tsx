@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FileText } from "lucide-react";
-import { certifications } from "@/data/certifications";
+import { certifications, type Certification } from "@/data/certifications";
 import CertificateModal from "@/components/ui/CertificateModal";
 import SectionHeading from "@/components/motion/SectionHeading";
 import { DURATION, EASE_OUT, fadeIn, staggerContainer, VIEWPORT_ONCE } from "@/lib/motion";
@@ -35,9 +35,21 @@ function CeMarkIcon({ className }: { className?: string }) {
 
 export default function OurCertifications() {
   const reduced = useReducedMotion();
-  const [selected, setSelected] = useState<(typeof certifications)[0] | null>(
-    null
-  );
+  const [selected, setSelected] = useState<Certification | null>(null);
+  const [list, setList] = useState<Certification[]>(certifications);
+
+  useEffect(() => {
+    fetch("/api/certificates")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.certificates?.length) {
+          setList([...data.certificates, ...certifications]);
+        }
+      })
+      .catch(() => {
+        /* keep static list */
+      });
+  }, []);
 
   return (
     <section className="bg-surface py-20 dark:bg-background">
@@ -50,7 +62,7 @@ export default function OurCertifications() {
           whileInView={reduced ? undefined : "visible"}
           viewport={VIEWPORT_ONCE}
         >
-          {certifications.map((cert) => (
+          {list.map((cert) => (
             <motion.li
               key={cert.id}
               variants={fadeIn}

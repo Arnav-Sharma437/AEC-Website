@@ -18,10 +18,10 @@ export default function CategoryGrid() {
         <SectionHeading
           title="Our Product Range"
           subtitle={toTitleCase(
-            "four specialised categories for lifting, rigging & material handling"
+            "three specialised categories for lifting & material handling"
           )}
         />
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {CATEGORIES.map((cat, index) => (
             <motion.li
               key={cat.slug}

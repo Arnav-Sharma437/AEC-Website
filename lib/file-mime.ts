@@ -27,6 +27,11 @@ export function isImageFile(file: File): boolean {
   return IMAGE_EXT.has(extensionOf(file.name));
 }
 
+export function isPdfFile(file: File): boolean {
+  if (file.type === "application/pdf") return true;
+  return extensionOf(file.name) === "pdf";
+}
+
 export function resolveMimeType(file: File): string {
   if (file.type) return file.type;
   const ext = extensionOf(file.name);

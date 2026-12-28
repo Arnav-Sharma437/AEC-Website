@@ -15,7 +15,7 @@ export interface SubCategory {
 }
 
 export const BRAND_TAGLINE =
-  "AEC — Manufacturer & Supplier of Lifting Solutions, Rigging Accessories, Material Handling Equipment & Scaffolding/Mivan Shuttering Items";
+  "AEC — Manufacturer & Supplier of Lifting Solutions, Material Handling Equipment & Scaffolding/Mivan Shuttering Items";
 
 export const CATEGORY_IMAGE_PLACEHOLDER = "/images/categories/category-placeholder.svg";
 
@@ -23,10 +23,9 @@ export const CATEGORY_IMAGE_EXTENSIONS = [".png", ".jpg", ".webp"] as const;
 
 export const ENQUIRY_ONLY_CATEGORY_SLUG = "scaffolding-mivan-shuttering";
 
-/** Upload Category-1 … Category-4 to /public/images/categories/ (png, jpg, or webp). */
+/** Upload Category-1 … Category-3 to /public/images/categories/ (png, jpg, or webp). */
 const CATEGORY_IMAGE_FILES: Record<string, string> = {
   "lifting-solutions": "Category-1",
-  "rigging-lifting-accessories": "Category-2",
   "material-handling-equipment": "Category-3",
   "scaffolding-mivan-shuttering": "Category-4",
 };
@@ -46,6 +45,7 @@ export const REMOVED_CATEGORY_SLUGS = [
   "lifting-equipment",
   "material-handling",
   "lifting-hardware-rigging",
+  "rigging-lifting-accessories",
   "hoists-winches",
   "lashing-cargo-control",
   "wire-rope-lifting-accessories",
@@ -61,12 +61,6 @@ const categoryData: {
     slug: "lifting-solutions",
     description:
       "manual and electric hoists, winches, trolleys, cranes, and pulleys for safe lifting operations",
-  },
-  {
-    name: "Rigging & Lifting Accessories",
-    slug: "rigging-lifting-accessories",
-    description:
-      "chains, webbing slings, lifting clamps, shackles, and rigging hardware for secure loads",
   },
   {
     name: "Material Handling Equipment",
@@ -100,12 +94,6 @@ const subCategoryData: { name: string; categorySlug: string }[] = [
   { name: "Trolley", categorySlug: "lifting-solutions" },
   { name: "Crane", categorySlug: "lifting-solutions" },
   { name: "Pulley", categorySlug: "lifting-solutions" },
-  // Rigging & Lifting Accessories
-  { name: "Chains", categorySlug: "rigging-lifting-accessories" },
-  { name: "Webbing Sling", categorySlug: "rigging-lifting-accessories" },
-  { name: "Lifting Clamp", categorySlug: "rigging-lifting-accessories" },
-  { name: "Shackles", categorySlug: "rigging-lifting-accessories" },
-  { name: "Rigging Hardware", categorySlug: "rigging-lifting-accessories" },
   // Material Handling Equipment
   { name: "Hydraulic Pallet Truck", categorySlug: "material-handling-equipment" },
   { name: "Manual Stacker", categorySlug: "material-handling-equipment" },

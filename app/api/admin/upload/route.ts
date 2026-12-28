@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/admin-api";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { isImageFile, isVideoFile, resolveMimeType } from "@/lib/file-mime";
+import { isImageFile, isPdfFile, isVideoFile, resolveMimeType } from "@/lib/file-mime";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -26,12 +26,13 @@ export async function POST(request: Request) {
 
     const isVideo = isVideoFile(file);
     const isImage = isImageFile(file);
+    const isPdf = isPdfFile(file);
 
-    if (!isVideo && !isImage) {
+    if (!isVideo && !isImage && !isPdf) {
       return NextResponse.json(
         {
           error:
-            "Unsupported file type. Use MP4, MOV, WebM, MKV for video or JPG/PNG/WebP for images.",
+            "Unsupported file type. Use MP4, MOV, WebM, MKV for video, JPG/PNG/WebP for images, or PDF for certificates.",
         },
         { status: 400 }
       );

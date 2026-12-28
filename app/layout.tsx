@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | AEC",
   },
   description:
-    "AEC — Manufacturer & Supplier of Lifting, Rigging, Material Handling Equipment & Scaffolding/Mivan Shuttering Items. Shackles, Hoists, Winches, Pallet Trucks & Lashings. Howrah, West Bengal — Pan India.",
+    "AEC — Manufacturer & Supplier of Lifting, Material Handling Equipment & Scaffolding/Mivan Shuttering Items. Hoists, Winches, Pallet Trucks & Stackers. Howrah, West Bengal — Pan India.",
   icons: {
     icon: [{ url: "/icon.png", type: "image/png" }],
     shortcut: [{ url: "/icon.png", type: "image/png" }],

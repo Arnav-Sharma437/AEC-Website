@@ -6,7 +6,7 @@ import ShopContent from "@/components/shop/ShopContent";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: `Browse ${PRODUCT_COUNT}+ lifting, rigging & material handling products from AEC.`,
+  description: `Browse ${PRODUCT_COUNT}+ lifting & material handling products from AEC.`,
 };
 
 export default function ShopPage() {
