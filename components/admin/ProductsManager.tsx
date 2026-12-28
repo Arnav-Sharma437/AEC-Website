@@ -380,12 +380,6 @@ export default function ProductsManager() {
                       Price
                     </th>
                     <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Stock
-                    </th>
-                    <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Qty
-                    </th>
-                    <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Actions
                     </th>
                   </tr>
@@ -436,61 +430,6 @@ export default function ProductsManager() {
                           />
                         ) : (
                           `₹ ${p.price}`
-                        )}
-                      </td>
-                      <td className="px-5 py-4">
-                        {quickEditRow === p._id && quickEditDraft ? (
-                          <StockPillToggle
-                            inStock={quickEditDraft.inStock}
-                            onToggle={() =>
-                              updateQuickDraft({ inStock: !quickEditDraft.inStock })
-                            }
-                          />
-                        ) : (
-                          <StockPillToggle
-                            inStock={p.inStock}
-                            disabled={actionLoading === `stock-${p._id}`}
-                            onToggle={async () => {
-                              setActionLoading(`stock-${p._id}`);
-                              const stock = normalizeStockFields(
-                                { inStock: !p.inStock },
-                                { quantity: p.quantity, inStock: p.inStock }
-                              );
-                              await patchProduct(p._id, stock);
-                              setActionLoading(null);
-                            }}
-                          />
-                        )}
-                      </td>
-                      <td className="px-5 py-4">
-                        {quickEditRow === p._id && quickEditDraft ? (
-                          <input
-                            type="number"
-                            min={0}
-                            value={quickEditDraft.quantity}
-                            onChange={(e) =>
-                              updateQuickDraft({ quantity: Number(e.target.value) })
-                            }
-                            className="w-16 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-center text-sm text-slate-900"
-                          />
-                        ) : (
-                          <input
-                            type="number"
-                            min={0}
-                            key={`${p._id}-${p.quantity}`}
-                            defaultValue={p.quantity}
-                            className="w-16 rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 text-center text-sm text-slate-800 focus:border-accent focus:bg-white focus:outline-none focus:ring-1 focus:ring-accent"
-                            onBlur={(e) => {
-                              const qty = Number(e.target.value);
-                              if (qty !== p.quantity) {
-                                const stock = normalizeStockFields(
-                                  { quantity: qty },
-                                  { quantity: p.quantity, inStock: p.inStock }
-                                );
-                                patchProduct(p._id, stock);
-                              }
-                            }}
-                          />
                         )}
                       </td>
                       <td className="px-5 py-4">
@@ -638,9 +577,6 @@ export default function ProductsManager() {
             )}
             <p className="mt-4 text-sm text-slate-600">{viewProduct.description}</p>
             <p className="mt-2 text-lg font-semibold text-slate-900">₹ {viewProduct.price}</p>
-            <p className="text-sm text-slate-500">
-              {viewProduct.inStock ? "In Stock" : "Out of Stock"} · Qty: {viewProduct.quantity}
-            </p>
             <div className="mt-6 flex gap-2">
               <button
                 type="button"
