@@ -38,7 +38,7 @@ function AnimatedBrandName() {
 
   return (
     <motion.span
-      className="hidden min-[480px]:flex items-center justify-center"
+      className="flex items-center justify-center"
       initial={reduced ? false : { opacity: 0, x: 12 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: DURATION.medium, ease: EASE_OUT }}
@@ -48,19 +48,19 @@ function AnimatedBrandName() {
         src={WORDMARK_LIGHT}
         alt="Alamdaar Engineering Concern"
         width={180}
-        height={60}
+        height={90}
         unoptimized
         priority
-        className="h-[60px] w-auto object-contain mix-blend-multiply dark:hidden"
+        className="h-[90px] w-[180px] max-w-[48vw] object-contain mix-blend-multiply dark:hidden"
       />
       <Image
         src={WORDMARK_DARK}
         alt="Alamdaar Engineering Concern"
         width={180}
-        height={60}
+        height={90}
         unoptimized
         priority
-        className="hidden h-[60px] w-auto object-contain mix-blend-screen dark:block"
+        className="hidden h-[90px] w-[180px] max-w-[48vw] object-contain mix-blend-screen dark:block"
       />
     </motion.span>
   );
