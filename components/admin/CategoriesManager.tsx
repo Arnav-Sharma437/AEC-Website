@@ -76,25 +76,39 @@ export default function CategoriesManager() {
 
   const mainOptions = useMemo(() => {
     const dbMains = items.filter((c) => c.level === "main");
-    if (dbMains.length > 0) return dbMains.map((c) => ({ slug: c.slug, name: c.name }));
-    return STATIC_MAIN_CATEGORIES.map((c) => ({ slug: c.slug, name: c.name }));
-  }, [items]);
+    const staticMains = STATIC_MAIN_CATEGORIES.filter(
+      (sc) =>
+        !hiddenStatic.has(`static-main-${sc.slug}`) &&
+        !dbMains.some((i) => i.slug === sc.slug)
+    );
+    return [
+      ...dbMains.map((c) => ({ slug: c.slug, name: c.name })),
+      ...staticMains.map((c) => ({ slug: c.slug, name: c.name })),
+    ];
+  }, [items, hiddenStatic]);
 
-  const subMainOptions = useMemo(
-    () => items.filter((c) => c.level === "sub_main"),
-    [items]
-  );
+  const subMainOptions = useMemo(() => {
+    const dbSubMains = items.filter((c) => c.level === "sub_main");
+    const staticSubMains = STATIC_SUB_CATEGORIES.filter(
+      (sc) =>
+        !hiddenStatic.has(`static-submain-${sc.categorySlug}-${sc.slug}`) &&
+        !dbSubMains.some((i) => i.slug === sc.slug && i.parentSlug === sc.categorySlug)
+    );
+    return [
+      ...dbSubMains.map((c) => ({ slug: c.slug, name: c.name })),
+      ...staticSubMains.map((c) => ({ slug: c.slug, name: c.name })),
+    ];
+  }, [items, hiddenStatic]);
 
   const parentOptions = level === "sub_main" ? mainOptions : subMainOptions;
 
   useEffect(() => {
-    if (editing) return;
     if (level === "main") {
       setParentSlug("");
     } else if (!parentOptions.some((o) => o.slug === parentSlug)) {
       setParentSlug(parentOptions[0]?.slug || "");
     }
-  }, [level, parentOptions, parentSlug, editing]);
+  }, [level, parentOptions, parentSlug]);
 
   function openNewForm() {
     setEditing(null);
@@ -159,6 +173,8 @@ export default function CategoriesManager() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: name.trim(),
+            level,
+            parentSlug: level === "main" ? "" : parentSlug,
             description: level === "main" ? description.trim() : "",
             image,
             ...(imagePublicId ? { imagePublicId } : {}),
@@ -292,7 +308,6 @@ export default function CategoriesManager() {
               Level *
               <select
                 value={level}
-                disabled={Boolean(editing)}
                 onChange={(e) => setLevel(e.target.value as Level)}
                 className={fieldClass}
               >
@@ -318,7 +333,6 @@ export default function CategoriesManager() {
                 Parent {level === "sub_main" ? "Main Category" : "Sub-Main Category"} *
                 <select
                   required
-                  disabled={Boolean(editing)}
                   value={parentSlug}
                   onChange={(e) => setParentSlug(e.target.value)}
                   className={fieldClass}

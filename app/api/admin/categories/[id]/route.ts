@@ -41,6 +41,10 @@ export async function PATCH(
     await connectDB();
     const update: Record<string, unknown> = {};
     if (body.name !== undefined) update.name = String(body.name).trim();
+    if (body.level !== undefined && ["main", "sub_main", "sub"].includes(body.level)) {
+      update.level = body.level;
+    }
+    if (body.parentSlug !== undefined) update.parentSlug = String(body.parentSlug).trim();
     if (body.description !== undefined) update.description = String(body.description).trim();
     if (body.image !== undefined) update.image = String(body.image).trim();
     if (body.imagePublicId !== undefined) update.imagePublicId = String(body.imagePublicId).trim();

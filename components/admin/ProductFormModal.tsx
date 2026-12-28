@@ -67,23 +67,61 @@ export default function ProductFormModal({
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const subCategoryOptions = useMemo(
-    () => getSubCategoriesByCategory(form.category),
-    [form.category]
-  );
+  const [dbCategories, setDbCategories] = useState<
+    { _id: string; name: string; slug: string; level: "main" | "sub_main" | "sub"; parentSlug: string }[]
+  >([]);
+  const [selectedSubMain, setSelectedSubMain] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    fetch("/api/categories")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.categories) setDbCategories(data.categories);
+      })
+      .catch(() => {});
+  }, [open]);
+
+  const mainCategoryOptions = useMemo(() => {
+    const fromDb = dbCategories.filter((c) => c.level === "main");
+    const fromStatic = PRODUCT_CATEGORIES.filter(
+      (sc) => !fromDb.some((c) => c.slug === sc.slug)
+    ).map((sc) => ({ slug: sc.slug, name: sc.name }));
+    return [...fromDb.map((c) => ({ slug: c.slug, name: c.name })), ...fromStatic];
+  }, [dbCategories]);
+
+  const subMainOptions = useMemo(() => {
+    const fromDb = dbCategories.filter(
+      (c) => c.level === "sub_main" && c.parentSlug === form.category
+    );
+    const fromStatic = getSubCategoriesByCategory(form.category)
+      .filter((s) => !fromDb.some((c) => c.slug === s.slug))
+      .map((s) => ({ slug: s.slug, name: s.name }));
+    return [...fromDb.map((c) => ({ slug: c.slug, name: c.name })), ...fromStatic];
+  }, [dbCategories, form.category]);
+
+  const subCategoryOptions = useMemo(() => {
+    if (!selectedSubMain) return [];
+    return dbCategories
+      .filter((c) => c.level === "sub" && c.parentSlug === selectedSubMain)
+      .map((c) => ({ slug: c.slug, name: c.name }));
+  }, [dbCategories, selectedSubMain]);
 
   useEffect(() => {
     if (!open) return;
     const next = initial || empty;
     setForm(next);
+    setSelectedSubMain(next.subCategory || "");
     setImagePreview(next.image ? resolveProductImage(next.image) : "");
   }, [open, initial]);
 
   useEffect(() => {
     if (!open) return;
-    if (subCategoryOptions.some((s) => s.slug === form.subCategory)) return;
-    setForm((f) => ({ ...f, subCategory: subCategoryOptions[0]?.slug || "" }));
-  }, [form.subCategory, open, subCategoryOptions]);
+    if (subMainOptions.some((s) => s.slug === selectedSubMain)) return;
+    const first = subMainOptions[0]?.slug || "";
+    setSelectedSubMain(first);
+    setForm((f) => ({ ...f, subCategory: first }));
+  }, [open, subMainOptions, selectedSubMain]);
 
   function updateStock(patch: { quantity?: number; inStock?: boolean }) {
     const stock = normalizeStockFields(patch, {
@@ -126,7 +164,8 @@ export default function ProductFormModal({
       return;
     }
     setSaving(true);
-    const ok = await onSave({ ...form, quantity: 1, inStock: true });
+    const effectiveSub = form.subCategory || selectedSubMain || form.category;
+    const ok = await onSave({ ...form, subCategory: effectiveSub, quantity: 1, inStock: true });
     setSaving(false);
     if (ok) {
       toast(form._id ? "Product updated" : "Product created");
@@ -160,16 +199,17 @@ export default function ProductFormModal({
             Main Category *
             <select
               value={form.category}
-              onChange={(e) =>
+              onChange={(e) => {
+                setSelectedSubMain("");
                 setForm({
                   ...form,
                   category: e.target.value,
-                  subCategory: getSubCategoriesByCategory(e.target.value)[0]?.slug || "",
-                })
-              }
+                  subCategory: "",
+                });
+              }}
               className={fieldClass}
             >
-              {PRODUCT_CATEGORIES.map((c) => (
+              {mainCategoryOptions.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.name}
                 </option>
@@ -177,9 +217,30 @@ export default function ProductFormModal({
             </select>
           </label>
           <label className="block text-sm font-medium text-gray-800">
+            Sub-Main Category {subMainOptions.length > 0 ? "*" : "(optional)"}
+            <select
+              disabled={subMainOptions.length === 0}
+              value={selectedSubMain}
+              onChange={(e) => {
+                setSelectedSubMain(e.target.value);
+                setForm({ ...form, subCategory: e.target.value });
+              }}
+              className={fieldClass}
+            >
+              {subMainOptions.length === 0 ? (
+                <option value="">No sub-main categories</option>
+              ) : (
+                subMainOptions.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name}
+                  </option>
+                ))
+              )}
+            </select>
+          </label>
+          <label className="block text-sm font-medium text-gray-800">
             Sub-Category {subCategoryOptions.length > 0 ? "*" : "(optional)"}
             <select
-              required={subCategoryOptions.length > 0}
               disabled={subCategoryOptions.length === 0}
               value={form.subCategory}
               onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
