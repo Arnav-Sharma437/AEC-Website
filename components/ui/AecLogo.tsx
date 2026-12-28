@@ -51,7 +51,16 @@ function AnimatedBrandName() {
         height={60}
         unoptimized
         priority
-        className="h-[60px] w-auto object-contain mix-blend-multiply dark:brightness-0 dark:invert dark:mix-blend-screen"
+        className="h-[60px] w-auto object-contain mix-blend-multiply dark:hidden"
+      />
+      <Image
+        src={WORDMARK_DARK}
+        alt="Alamdaar Engineering Concern"
+        width={180}
+        height={60}
+        unoptimized
+        priority
+        className="hidden h-[60px] w-auto object-contain mix-blend-screen dark:block"
       />
     </motion.span>
   );
