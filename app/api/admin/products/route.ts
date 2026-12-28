@@ -62,8 +62,10 @@ export async function POST(request: Request) {
     await connectDB();
 
     const category = CATEGORIES.find((c) => c.slug === body.category);
-    const sub = getSubCategoryBySlug(body.category, body.subCategory);
-    if (!sub) {
+    const sub = body.subCategory
+      ? getSubCategoryBySlug(body.category, body.subCategory)
+      : undefined;
+    if (body.subCategory && !sub) {
       return NextResponse.json({ error: "Invalid sub-category" }, { status: 400 });
     }
 
@@ -81,8 +83,8 @@ export async function POST(request: Request) {
       slug,
       category: body.category,
       categoryName: category?.name || body.category,
-      subCategory: sub.slug,
-      subCategoryName: sub.name,
+      subCategory: sub?.slug || body.category,
+      subCategoryName: sub?.name || category?.name || body.category,
       description: body.description || "",
       image: body.image || "",
       imagePublicId: body.imagePublicId || "",

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2, FileText, Image as ImageIcon, Loader2, ExternalLink } from "lucide-react";
 import { uploadWithProgress } from "@/lib/admin-upload-client";
 import { isPdfFile } from "@/lib/file-mime";
+import { certifications as staticCertifications } from "@/data/certifications";
 import UploadProgress from "./UploadProgress";
 import { useToast } from "./ToastProvider";
 
@@ -261,6 +262,43 @@ export default function CertificatesManager() {
             ))}
           </ul>
         )}
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-base font-semibold text-gray-900">
+            Existing Default Certificates ({staticCertifications.length})
+          </h2>
+          <p className="mt-0.5 text-xs text-gray-500">
+            Built-in certificates already shown on the About page.
+          </p>
+        </div>
+        <ul className="divide-y divide-gray-100">
+          {staticCertifications.map((cert) => (
+            <li
+              key={cert.id}
+              className="flex flex-wrap items-center justify-between gap-4 px-6 py-4"
+            >
+              <div className="flex items-center gap-3">
+                <FileText className="h-8 w-8 shrink-0 text-accent" />
+                <div>
+                  <p className="font-medium text-gray-900">{cert.name}</p>
+                  <p className="text-xs text-gray-500">
+                    {cert.issuingBody} • {cert.year}
+                  </p>
+                </div>
+              </div>
+              <a
+                href={cert.fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> View
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

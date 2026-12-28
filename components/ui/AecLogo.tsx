@@ -47,20 +47,20 @@ function AnimatedBrandName() {
       <Image
         src={WORDMARK_LIGHT}
         alt="Alamdaar Engineering Concern"
-        width={180}
-        height={56}
+        width={150}
+        height={90}
         unoptimized
         priority
-        className="h-9 w-auto object-contain mix-blend-multiply dark:hidden sm:h-11"
+        className="h-[90px] w-[150px] object-contain mix-blend-multiply dark:hidden"
       />
       <Image
         src={WORDMARK_DARK}
         alt="Alamdaar Engineering Concern"
-        width={180}
-        height={56}
+        width={150}
+        height={90}
         unoptimized
         priority
-        className="hidden h-9 w-auto object-contain invert mix-blend-screen dark:block sm:h-11"
+        className="hidden h-[90px] w-[150px] object-contain invert mix-blend-screen dark:block"
       />
     </motion.span>
   );

@@ -17,10 +17,15 @@ function orderFeatured(list: Product[], ids: readonly string[]): Product[] {
 }
 
 export default function FeaturedProducts() {
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [featured, setFeatured] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    fetchPublicProducts()
+      .then((all) => setAllProducts(all))
+      .catch(() => setAllProducts([]));
+
     fetchPublicProducts({ featured: "true" })
       .then((list) => {
         const ordered = orderFeatured(list, FEATURED_PRODUCT_IDS);
@@ -44,6 +49,12 @@ export default function FeaturedProducts() {
     () => orderFeatured(featured, FEATURED_CAROUSEL_2_IDS),
     [featured]
   );
+  const row3 = useMemo(() => {
+    const scaffolding = allProducts.filter(
+      (p) => p.categorySlug === "scaffolding-mivan-shuttering"
+    );
+    return scaffolding.length > 0 ? scaffolding : featured;
+  }, [allProducts, featured]);
 
   return (
     <section className="bg-background py-20">
@@ -65,6 +76,11 @@ export default function FeaturedProducts() {
               title="Handling Essentials"
               products={row2}
               direction="right"
+            />
+            <FeaturedMarqueeRow
+              title="Scaffolding & Mivan Shuttering Items"
+              products={row3}
+              direction="left"
             />
           </div>
         )}

@@ -35,7 +35,7 @@ interface ProductFormModalProps {
   title: string;
 }
 
-const PRODUCT_CATEGORIES = CATEGORIES.filter((c) => !isEnquiryOnlyCategory(c.slug));
+const PRODUCT_CATEGORIES = CATEGORIES;
 
 const empty: ProductFormData = {
   name: "",
@@ -121,7 +121,7 @@ export default function ProductFormModal({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!form.subCategory) {
+    if (subCategoryOptions.length > 0 && !form.subCategory) {
       toast("Please select a sub-category", "error");
       return;
     }
@@ -177,18 +177,23 @@ export default function ProductFormModal({
             </select>
           </label>
           <label className="block text-sm font-medium text-gray-800">
-            Sub-Category *
+            Sub-Category {subCategoryOptions.length > 0 ? "*" : "(optional)"}
             <select
-              required
+              required={subCategoryOptions.length > 0}
+              disabled={subCategoryOptions.length === 0}
               value={form.subCategory}
               onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
               className={fieldClass}
             >
-              {subCategoryOptions.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
-              ))}
+              {subCategoryOptions.length === 0 ? (
+                <option value="">No sub-categories</option>
+              ) : (
+                subCategoryOptions.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name}
+                  </option>
+                ))
+              )}
             </select>
           </label>
           <label className="block text-sm font-medium text-gray-800">
