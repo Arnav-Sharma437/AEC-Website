@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Package,
+  FolderTree,
   ImageIcon,
   Award,
   ExternalLink,
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/aec~!@", label: "Analytics", icon: LayoutDashboard },
   { href: "/aec~!@/products", label: "Products", icon: Package },
+  { href: "/aec~!@/categories", label: "Categories", icon: FolderTree },
   { href: "/aec~!@/hero", label: "Hero Banner", icon: ImageIcon },
   { href: "/aec~!@/certificates", label: "Certificates", icon: Award },
 ];

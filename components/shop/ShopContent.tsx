@@ -63,25 +63,82 @@ export default function ShopContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category") ?? "";
+  const subMainParam = searchParams.get("submain") ?? "";
   const subParam = searchParams.get("sub") ?? "";
 
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
+  const [dbCategories, setDbCategories] = useState<
+    { _id: string; name: string; slug: string; level: "main" | "sub_main" | "sub"; parentSlug: string; description: string; image: string }[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const activeCategory = getCategoryBySlug(categoryParam);
-  const activeSub = subParam
-    ? getSubCategoryBySlug(categoryParam, subParam)
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.categories) setDbCategories(data.categories);
+      })
+      .catch(() => {});
+  }, []);
+
+  const mainCategories = useMemo(() => {
+    const fromDb = dbCategories.filter((c) => c.level === "main");
+    if (fromDb.length > 0) return fromDb;
+    return CATEGORIES.map((c) => ({
+      _id: c.slug,
+      name: c.name,
+      slug: c.slug,
+      level: "main" as const,
+      parentSlug: "",
+      description: c.description,
+      image: "",
+      imageFile: c.imageFile,
+    }));
+  }, [dbCategories]);
+
+  const activeCategory = getCategoryBySlug(categoryParam) ?? dbCategories.find((c) => c.level === "main" && c.slug === categoryParam);
+  const activeSubMain = subMainParam
+    ? dbCategories.find((c) => c.level === "sub_main" && c.slug === subMainParam)
     : undefined;
+  const activeSub = subParam
+    ? (getSubCategoryBySlug(categoryParam, subParam) ??
+      dbCategories.find((c) => c.level === "sub" && c.slug === subParam))
+    : undefined;
+
+  const subMainCards = useMemo(() => {
+    const fromDb = dbCategories.filter(
+      (c) => c.level === "sub_main" && c.parentSlug === categoryParam
+    );
+    if (fromDb.length > 0) return fromDb;
+    return getSubCategoriesByCategory(categoryParam).map((s) => ({
+      _id: s.slug,
+      name: s.name,
+      slug: s.slug,
+      level: "sub_main" as const,
+      parentSlug: categoryParam,
+      description: "",
+      image: "",
+    }));
+  }, [dbCategories, categoryParam]);
+
+  const subCards = useMemo(() => {
+    if (!subMainParam) return [];
+    return dbCategories.filter(
+      (c) => c.level === "sub" && c.parentSlug === subMainParam
+    );
+  }, [dbCategories, subMainParam]);
 
   const view = useMemo(() => {
     if (query.trim()) return "search" as const;
     if (!categoryParam) return "main" as const;
-    if (isEnquiryOnlyCategory(categoryParam)) return "enquiry" as const;
-    if (!subParam) return "subcategories" as const;
-    return "products" as const;
-  }, [categoryParam, subParam, query]);
+    if (isEnquiryOnlyCategory(categoryParam) && subMainCards.length === 0) return "enquiry" as const;
+    if (subParam) return "products" as const;
+    if (subMainParam && subCards.length > 0) return "subcategories_level3" as const;
+    if (subMainParam) return "products" as const;
+    return "subcategories" as const;
+  }, [categoryParam, subMainParam, subParam, query, subMainCards.length, subCards.length]);
 
   useEffect(() => {
     fetchPublicProducts()
@@ -101,13 +158,16 @@ export default function ShopContent() {
           p.description.toLowerCase().includes(q)
       );
     }
-    if (view === "products" && activeSub) {
+    if (view === "products") {
+      const targetSub = subParam || subMainParam;
       return products.filter(
-        (p) => p.categorySlug === categoryParam && p.subCategorySlug === subParam
+        (p) =>
+          p.categorySlug === categoryParam &&
+          (!targetSub || p.subCategorySlug === targetSub)
       );
     }
     return [];
-  }, [view, query, products, categoryParam, subParam, activeSub]);
+  }, [view, query, products, categoryParam, subMainParam, subParam]);
 
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
@@ -116,9 +176,10 @@ export default function ShopContent() {
     setVisibleCount(PAGE_SIZE);
   }, [categoryParam, subParam, query, view]);
 
-  function navigate(next: { category?: string; sub?: string }) {
+  function navigate(next: { category?: string; submain?: string; sub?: string }) {
     const params = new URLSearchParams();
     if (next.category) params.set("category", next.category);
+    if (next.submain) params.set("submain", next.submain);
     if (next.sub) params.set("sub", next.sub);
     const qs = params.toString();
     router.replace(qs ? `/shop?${qs}` : "/shop", { scroll: false });
@@ -247,20 +308,82 @@ export default function ShopContent() {
       ) : view === "subcategories" && activeCategory ? (
         <>
           <p className="mb-6 text-sm text-muted">
-            Select a sub-category under <strong>{activeCategory.name}</strong>.
+            Select a category under <strong>{activeCategory.name}</strong>.
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {getSubCategoriesByCategory(activeCategory.slug).map((sub) => (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {subMainCards.map((sub) => (
               <li key={sub.slug}>
                 <button
                   type="button"
-                  onClick={() => navigate({ category: activeCategory.slug, sub: sub.slug })}
-                  className="group flex h-full w-full items-center justify-between rounded-xl border border-border bg-card p-5 text-left shadow-sm transition hover:border-accent hover:shadow-md"
+                  onClick={() => navigate({ category: activeCategory.slug, submain: sub.slug })}
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left shadow-sm transition hover:border-accent hover:shadow-md"
                 >
-                  <span className="font-display text-base font-semibold text-primary group-hover:text-accent dark:text-foreground">
-                    {sub.name}
-                  </span>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-accent opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-800">
+                    {sub.image ? (
+                      <img
+                        src={sub.image}
+                        alt={sub.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-slate-100 text-xs font-medium text-muted dark:bg-slate-800">
+                        {sub.name}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="mb-3 font-display text-lg font-semibold text-primary group-hover:text-accent dark:text-foreground">
+                      {sub.name}
+                    </h2>
+                    <span className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                      Browse <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : view === "subcategories_level3" && activeCategory && activeSubMain ? (
+        <>
+          <p className="mb-6 text-sm text-muted">
+            Select a sub-category under <strong>{activeSubMain.name}</strong>.
+          </p>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {subCards.map((sub) => (
+              <li key={sub.slug}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate({
+                      category: activeCategory.slug,
+                      submain: activeSubMain.slug,
+                      sub: sub.slug,
+                    })
+                  }
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left shadow-sm transition hover:border-accent hover:shadow-md"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-800">
+                    {sub.image ? (
+                      <img
+                        src={sub.image}
+                        alt={sub.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-slate-100 text-xs font-medium text-muted dark:bg-slate-800">
+                        {sub.name}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="mb-3 font-display text-lg font-semibold text-primary group-hover:text-accent dark:text-foreground">
+                      {sub.name}
+                    </h2>
+                    <span className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-accent">
+                      View Products <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
                 </button>
               </li>
             ))}

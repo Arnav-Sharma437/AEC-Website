@@ -14,7 +14,7 @@ export const WORDMARK_LIGHT = "/images/logo/aec-wordmark-light.jpg";
 export const WORDMARK_DARK = "/images/logo/aec-wordmark-dark.jpg";
 
 const sizeClasses = {
-  nav: "h-[68px] w-auto",
+  nav: "h-[60px] w-auto",
   md: "h-12 w-auto",
   lg: "h-14 w-auto",
   xl: "h-52 w-auto max-w-full",
@@ -47,20 +47,20 @@ function AnimatedBrandName() {
       <Image
         src={WORDMARK_LIGHT}
         alt="Alamdaar Engineering Concern"
-        width={150}
-        height={90}
+        width={180}
+        height={60}
         unoptimized
         priority
-        className="h-[90px] w-[150px] object-contain mix-blend-multiply dark:hidden"
+        className="h-[60px] w-[180px] object-contain object-left mix-blend-multiply dark:hidden"
       />
       <Image
         src={WORDMARK_DARK}
         alt="Alamdaar Engineering Concern"
-        width={150}
-        height={90}
+        width={180}
+        height={60}
         unoptimized
         priority
-        className="hidden h-[90px] w-[150px] object-contain invert mix-blend-screen dark:block"
+        className="hidden h-[60px] w-[180px] object-contain object-left invert mix-blend-screen dark:block"
       />
     </motion.span>
   );
