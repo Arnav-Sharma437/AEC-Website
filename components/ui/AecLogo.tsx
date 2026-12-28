@@ -51,16 +51,7 @@ function AnimatedBrandName() {
         height={60}
         unoptimized
         priority
-        className="h-[60px] w-[180px] object-contain object-left mix-blend-multiply dark:hidden"
-      />
-      <Image
-        src={WORDMARK_DARK}
-        alt="Alamdaar Engineering Concern"
-        width={180}
-        height={60}
-        unoptimized
-        priority
-        className="hidden h-[60px] w-[180px] object-contain object-left invert mix-blend-screen dark:block"
+        className="h-[60px] w-auto object-contain mix-blend-multiply dark:brightness-0 dark:invert dark:mix-blend-screen"
       />
     </motion.span>
   );
@@ -109,7 +100,7 @@ export default function AecLogo({
         />
         {showRegisteredMark && (
           <sup
-            className="absolute -right-0.5 top-0 font-display text-[10px] font-bold leading-none text-primary dark:text-white sm:text-[11px]"
+            className="absolute -right-0.5 top-0 font-display text-[10px] font-bold leading-none text-[#283176] dark:text-white sm:text-[11px]"
             aria-label="Registered trademark"
           >
             ®
