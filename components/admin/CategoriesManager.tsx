@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Plus, Trash2, FolderTree, Loader2 } from "lucide-react";
-import { CATEGORIES as STATIC_MAIN_CATEGORIES } from "@/data/categories";
+import {
+  CATEGORIES as STATIC_MAIN_CATEGORIES,
+  SUB_CATEGORIES as STATIC_SUB_CATEGORIES,
+} from "@/data/categories";
 import { uploadWithProgress } from "@/lib/admin-upload-client";
 import UploadProgress from "./UploadProgress";
 import { useToast } from "./ToastProvider";
@@ -34,6 +37,7 @@ export default function CategoriesManager() {
   const { toast } = useToast();
   const [items, setItems] = useState<CategoryDoc[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
   const [level, setLevel] = useState<Level>("sub_main");
   const [name, setName] = useState("");
   const [parentSlug, setParentSlug] = useState(STATIC_MAIN_CATEGORIES[0]?.slug || "");
@@ -132,6 +136,7 @@ export default function CategoriesManager() {
       setDescription("");
       setImage("");
       setImagePublicId("");
+      setShowForm(false);
       await load();
     } catch (err) {
       toast(err instanceof Error ? err.message : "Save failed", "error");
@@ -151,23 +156,67 @@ export default function CategoriesManager() {
     }
   }
 
-  const grouped: Record<Level, CategoryDoc[]> = {
-    main: items.filter((c) => c.level === "main"),
-    sub_main: items.filter((c) => c.level === "sub_main"),
+  const grouped: Record<Level, (CategoryDoc & { isStatic?: boolean })[]> = {
+    main: [
+      ...items.filter((c) => c.level === "main"),
+      ...STATIC_MAIN_CATEGORIES.filter(
+        (sc) => !items.some((i) => i.level === "main" && i.slug === sc.slug)
+      ).map((sc) => ({
+        _id: `static-main-${sc.slug}`,
+        name: sc.name,
+        slug: sc.slug,
+        level: "main" as const,
+        parentSlug: "",
+        description: sc.description,
+        image: "",
+        order: 0,
+        isStatic: true,
+      })),
+    ],
+    sub_main: [
+      ...items.filter((c) => c.level === "sub_main"),
+      ...STATIC_SUB_CATEGORIES.filter(
+        (sc) =>
+          !items.some(
+            (i) => i.level === "sub_main" && i.slug === sc.slug && i.parentSlug === sc.categorySlug
+          )
+      ).map((sc) => ({
+        _id: `static-submain-${sc.categorySlug}-${sc.slug}`,
+        name: sc.name,
+        slug: sc.slug,
+        level: "sub_main" as const,
+        parentSlug: sc.categorySlug,
+        description: "",
+        image: "",
+        order: 0,
+        isStatic: true,
+      })),
+    ],
     sub: items.filter((c) => c.level === "sub"),
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-          <FolderTree className="h-6 w-6 text-accent" /> Categories
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage Main Categories, Sub-Main (inner) Categories, and Sub-Categories with images.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+            <FolderTree className="h-6 w-6 text-accent" /> Categories
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Manage Main Categories, Sub-Main (inner) Categories, and Sub-Categories with images.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowForm((v) => !v)}
+          className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-primary shadow-sm hover:opacity-90"
+        >
+          <Plus className="h-4 w-4" />
+          {showForm ? "Close Form" : "Add New Category"}
+        </button>
       </div>
 
+      {showForm && (
       <form
         onSubmit={handleAdd}
         className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
@@ -269,6 +318,7 @@ export default function CategoriesManager() {
           {saving ? "Saving..." : `Add ${LEVEL_LABELS[level]}`}
         </button>
       </form>
+      )}
 
       {(["main", "sub_main", "sub"] as Level[]).map((lvl) => (
         <div key={lvl} className="rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -312,13 +362,19 @@ export default function CategoriesManager() {
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(c._id)}
-                    className="inline-flex items-center gap-1 rounded border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" /> Delete
-                  </button>
+                  {c.isStatic ? (
+                    <span className="rounded bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500">
+                      Default
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(c._id)}
+                      className="inline-flex items-center gap-1 rounded border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
